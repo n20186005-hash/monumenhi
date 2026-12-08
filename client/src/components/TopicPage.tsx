@@ -1,3 +1,4 @@
+import { nearbyReviewSnapshots, nearbyVisits } from "@/lib/nearby-visits";
 /**
  * TopicPage: data-driven long-tail page for Monumen Selamat Datang / Bundaran HI.
  * Renders breadcrumb, H1, sections, FAQ + FAQPage JSON-LD, and internal related links.
@@ -13,6 +14,14 @@ export default function TopicPage({ topicId, group }: { topicId: string; group?:
   if (!topic) return null;
   const place = placeDetails(topicId);
   const local = lang === "id";
+  const visit = nearbyVisits[topicId];
+  const review = nearbyReviewSnapshots[topicId];
+  const locale = local ? "id-ID" : "en-US";
+  const fields = [
+    [local ? "Pintu masuk" : "Entrance", visit?.entrance],
+    [local ? "Jam kunjungan" : "Visitor hours", visit?.hours],
+    [local ? "Harga tiket" : "Admission", visit?.tickets],
+  ] as const;
   const isNearby = nearbyTopics.some(({ id }) => id === topicId);
   const home = languagePath(lang);
   const relatedLinks = topic.related
@@ -43,14 +52,21 @@ export default function TopicPage({ topicId, group }: { topicId: string; group?:
               <dl>
                 <dt>{local ? "Lokasi" : "Location"}</dt>
                 <dd>{place.address}</dd>
-                {place.operator && <><dt>{local ? "Pengelola" : "Operator"}</dt><dd>{place.operator}</dd></>}
+                {(visit?.operator || place.operator) && <><dt>{local ? "Pengelola" : "Operator"}</dt><dd>{visit?.operator ?? place.operator}</dd></>}
+                {fields.map(([label, values]) => values && <div key={label}><dt>{label}</dt><dd>{values[local ? 0 : 1]}</dd></div>)}
                 <dt>{local ? "Akses angkutan umum" : "Public transport"}</dt>
                 <dd>{place.transit}</dd>
                 <dt>{local ? "Penilaian pengunjung" : "Visitor reviews"}</dt>
-                <dd><a href={place.map}>{place.rating
+                <dd>{review ? (
+                  <>
+                    <a href={review.source}>Google Travel · {review.stars.toLocaleString(locale)}/5 · {review.count.toLocaleString(locale)} {local ? "ulasan (8 Desember 2026)" : "reviews (8 December 2026)"}</a>
+                    {" · "}<a href={place.map}>{local ? "Lihat di Google Maps" : "View on Google Maps"}</a>
+                  </>
+                ) : <a href={place.map}>{place.rating
                   ? local ? "Google Maps · 4,7/5 dari 8.655 ulasan (19 Oktober 2026)" : "Google Maps · 4.7/5 from 8,655 reviews (19 October 2026)"
-                  : local ? "Lihat penilaian dan ulasan di Google Maps" : "View ratings and reviews on Google Maps"}</a></dd>
+                  : local ? "Lihat penilaian dan ulasan di Google Maps" : "View ratings and reviews on Google Maps"}</a>}</dd>
               </dl>
+              {visit && <a href={visit.source}>{local ? "Sumber informasi kunjungan" : "Visitor information source"}</a>}
             </section>
           )}
           {place?.photo && (

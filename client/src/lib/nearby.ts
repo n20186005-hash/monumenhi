@@ -1,3 +1,4 @@
+import photoSources from "./nearby-photo-sources.json";
 import type { Lang } from "./site-content";
 import type { TopicContent, TopicDef } from "./topics";
 import rows from "./nearby.json";
@@ -33,7 +34,7 @@ export const nearbyTopics: TopicDef[] = rows.map(([id, name, english, , address,
   const routeStartsAtBundaran = transit === "MRT Bundaran HI";
   details.set(id, {
     address, transit, map: mapSearch(name, address), source, photo,
-    photoSource: photo ? "https://en.wikipedia.org/wiki/" + encodeURIComponent(rows[index][3].replaceAll(" ", "_")) : undefined,
+    photoSource: photo ? (photoSources as Record<string, string>)[id] ?? "https://en.wikipedia.org/wiki/" + encodeURIComponent(rows[index][3].replaceAll(" ", "_")) : undefined,
     operator: ({
       "galeri-nasional": "Galeri Nasional Indonesia · Kementerian Kebudayaan",
       "bank-indonesia": "Bank Indonesia",
