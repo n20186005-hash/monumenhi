@@ -1,9 +1,11 @@
 type Translation = readonly [id: string, en: string];
 
-interface Visit {
+export interface Visit {
   source: string;
   entrance?: Translation;
+  entranceSource?: string;
   hours?: Translation;
+  hoursSource?: string;
   tickets?: Translation;
   operator?: string;
 }
@@ -15,7 +17,35 @@ const weekdayPrice = ["Rp10.000 pada hari kerja; Rp15.000 pada akhir pekan.", "R
 const historyUnit = "Unit Pengelola Museum Kesejarahan Jakarta";
 const artUnit = "Unit Pengelola Museum Seni";
 
+const allDayParks = "https://pusat.jakarta.go.id/berita/general/perekonomian-dan-pembangunan/gubernur-jakarta-resmi-buka-aktivasi-lima-taman-selama-24-jam";
+
 export const nearbyVisits: Record<string, Visit> = {
+  katedral: {
+    source: "https://katedraljakarta.or.id/misa-dan-sakramen",
+  },
+  "taman-menteng": {
+    source: allDayParks,
+    hours: ["Area taman buka 24 jam setiap hari.", "The park grounds are open 24 hours daily."],
+  },
+  monas: {
+    source: "https://enjoy.jakarta.go.id/article/monumen-nasional-monas",
+    hours: ["Selasa–Kamis: kawasan 06.00–18.00 WIB, tugu 08.00–18.00 WIB. Jumat–Minggu: kawasan 06.00–22.00 WIB, tugu 08.00–22.00 WIB. Senin tutup.", "Tuesday–Thursday: grounds 06:00–18:00 WIB, monument 08:00–18:00 WIB. Friday–Sunday: grounds 06:00–22:00 WIB, monument 08:00–22:00 WIB. Closed Monday."],
+    tickets: ["Dewasa: Rp8.000 untuk pelataran cawan dan museum; Rp24.000 untuk akses puncak. Tarif anak/pelajar dan mahasiswa tercantum pada daftar tiket.", "Adults: Rp8,000 for the cup platform and museum; Rp24,000 for summit access. Child, school pupil and university student rates are listed on the ticket page."],
+  },
+  "galeri-nasional": {
+    source: "https://gni.kemenbud.go.id/kunjungi-kami",
+    hours: ["Selasa–Kamis 10.00–18.00 WIB; Jumat–Minggu 10.00–20.00 WIB. Senin tutup.", "Tuesday–Thursday 10:00–18:00 WIB; Friday–Sunday 10:00–20:00 WIB. Closed Monday."],
+    tickets: ["Pilih kategori tiket pada halaman kunjungan Galeri Nasional. Tiket berlaku untuk pameran yang sedang berlangsung.", "Choose your ticket category on the National Gallery’s visitor page. Tickets cover exhibitions currently on display."],
+  },
+  "lapangan-banteng": {
+    source: "https://pusat.jakarta.go.id/kelurahan/kelurahan-pasar-baru/fasilitas/taman-hutan-kota/taman-lapangan-banteng",
+    hours: ["Area taman buka 24 jam setiap hari.", "The park grounds are open 24 hours daily."],
+    tickets: ["Masuk ke taman gratis.", "Park admission is free."],
+  },
+  "taman-suropati": {
+    source: "https://www.jakarta.go.id/taman-kota",
+    hours: ["Setiap hari 07.00–22.00 WIB.", "Daily 07:00–22:00 WIB."],
+  },
   istiqlal: {
     source: "https://www.indonesia.travel/id/id/travel-ideas/pilgrimage/masjid-istiqlal",
     entrance: ["Dari Stasiun Juanda, lanjutkan dengan berjalan kaki menuju area masjid di Jalan Taman Wijaya Kusuma dan ikuti petunjuk pengunjung.", "Walk from Juanda Station towards the mosque on Jalan Taman Wijaya Kusuma and follow visitor signs."],
@@ -88,11 +118,15 @@ export const nearbyVisits: Record<string, Visit> = {
     operator: "PT Pelabuhan Indonesia (Persero) · Pelindo",
   },
   "m-bloc": {
-    source: "https://sisparnas.kemenpar.go.id/p/6114",
+    source: "https://enjoy.jakarta.go.id/article/m-bloc-hub-kreatif-untuk-hangout-seru",
+    entranceSource: "https://sisparnas.kemenpar.go.id/p/6114",
     entrance: ["Jalan Panglima Polim Raya No. 37, Melawai.", "37 Jalan Panglima Polim Raya, Melawai."],
+    hours: ["Hari kerja 10.00–22.00 WIB; akhir pekan 07.00–22.00 WIB.", "Weekdays 10:00–22:00 WIB; weekends 07:00–22:00 WIB."],
   },
   "taman-literasi": {
     source: "https://www.tamanliterasi.id/index_p-libinfo.html",
+    hoursSource: allDayParks,
+    hours: ["Area taman buka 24 jam setiap hari. Ruang baca mengikuti jadwal perpustakaan.", "The park grounds are open 24 hours daily. The reading room follows the library’s schedule."],
     operator: "PT Integrasi Transit Jakarta",
   },
   "museum-nasional": {
@@ -105,7 +139,7 @@ export const nearbyVisits: Record<string, Visit> = {
 
 const nearbyGoogleTravel = "https://www.google.com/travel/hotels/entity/CgoI-_2H7-fT4fUkEAE";
 
-type ReviewSnapshot = { stars: number; count: number; source: string };
+export type ReviewSnapshot = { stars: number; count: number; source: string };
 
 // Google Travel attraction listings consulted on 8 December 2026.
 export const nearbyReviewSnapshots: Record<string, ReviewSnapshot | undefined> = {

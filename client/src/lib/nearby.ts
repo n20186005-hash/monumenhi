@@ -1,10 +1,12 @@
+import { nearbyPlanning } from "./nearby-planning";
+import { nearbyVisits } from "./nearby-visits";
 import editorial from "./nearby-editorial.json";
 import photoSources from "./nearby-photo-sources.json";
 import type { Lang } from "./site-content";
 import type { TopicContent, TopicDef } from "./topics";
 import rows from "./nearby.json";
 
-export const nearbyEditorial: Record<string, { history: string[]; walk: string[]; photo: string[] }> = editorial;
+export const nearbyEditorial: Record<string, { history: string[]; walk: string[]; photo: string[]; highlight: string[] }> = editorial;
 
 export interface PlaceDetails {
   directions?: string;
@@ -68,6 +70,16 @@ export const nearbyTopics: TopicDef[] = rows.map(([id, name, english, , address,
       : worship
         ? local ? "Pilih waktu di luar ibadah dan ikuti ketentuan berpakaian serta petunjuk petugas mengenai area yang bisa dikunjungi." : "Plan around worship times and follow dress requirements and staff directions for visitor areas."
         : local ? "Periksa agenda setempat sebelum berangkat karena acara dapat mengubah akses. Gunakan jalur publik untuk menuju titik kunjungan." : "Check the local schedule before leaving, as events can change access. Use public paths to reach the site.";
+    const planning = nearbyPlanning(id, index, lang);
+    const facts = nearbyVisits[id];
+    const l = local ? 0 : 1;
+    const visitFaqs = [
+      { q: local ? "Apa yang perlu disiapkan sebelum berkunjung?" : "What should I prepare before visiting?", a: planning.note },
+      { q: local ? "Di kawasan mana sebaiknya menginap?" : "Where should I stay for this visit?", a: planning.lodging },
+      ...(facts?.entrance ? [{ q: local ? "Pintu masuk mana yang digunakan?" : "Which entrance should I use?", a: facts.entrance[l] }] : []),
+      ...(facts?.hours ? [{ q: local ? "Kapan tempat ini buka?" : "When is the site open?", a: facts.hours[l] }] : []),
+      ...(facts?.tickets ? [{ q: local ? "Berapa biaya masuk?" : "How much is admission?", a: facts.tickets[l] }] : []),
+    ];
     return {
       eyebrow: local ? "Panduan wisata Jakarta" : "Jakarta visitor guide",
       title: local ? name : english,
@@ -82,7 +94,7 @@ export const nearbyTopics: TopicDef[] = rows.map(([id, name, english, , address,
         { heading: "Visit tips", body: [access, `If you have time, continue to ${related[0][2]}.`] },
         { heading: "Photo spot", body: [guide.photo[1]] },
       ],
-      faqs: local ? [
+      faqs: [...(local ? [
         { q: `Di mana ${name}?`, a: `Tuju ${address}, Jakarta. Tautan Google Maps membuka pencarian untuk lokasi ini.` },
         { q: "Apa yang bisa dilihat saat berkunjung?", a: visitId },
         { q: "Bagaimana rute jalan kaki menuju lokasi?", a: guide.walk[0] },
@@ -94,7 +106,7 @@ export const nearbyTopics: TopicDef[] = rows.map(([id, name, english, , address,
         { q: "How do I approach the site on foot?", a: guide.walk[1] },
         { q: "Where is a good place to take a photo?", a: guide.photo[1] },
         { q: "Where can I go after this visit?", a: `Consider ${related[0][2]}. Open the related guide for access and directions.` },
-      ],
+      ]), ...visitFaqs],
       related: [...related.map(other => other[0]), "panduan"],
     };
   }
