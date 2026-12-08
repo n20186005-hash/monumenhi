@@ -1,9 +1,13 @@
+import editorial from "./nearby-editorial.json";
 import photoSources from "./nearby-photo-sources.json";
 import type { Lang } from "./site-content";
 import type { TopicContent, TopicDef } from "./topics";
 import rows from "./nearby.json";
 
+export const nearbyEditorial: Record<string, { history: string[]; walk: string[]; photo: string[] }> = editorial;
+
 export interface PlaceDetails {
+  directions?: string;
   address: string;
   map: string;
   transit: string;
@@ -31,9 +35,11 @@ for (const [id, name, address, operator, source] of malls) {
 }
 
 export const nearbyTopics: TopicDef[] = rows.map(([id, name, english, , address, transit, visitId, visitEn, source, photo], index) => {
-  const routeStartsAtBundaran = transit === "MRT Bundaran HI";
+  const guide = nearbyEditorial[id];
+  const destination = name + ", " + address + ", Jakarta";
+  const directions = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(destination);
   details.set(id, {
-    address, transit, map: mapSearch(name, address), source, photo,
+    address, transit, map: mapSearch(name, address), directions, source, photo,
     photoSource: photo ? (photoSources as Record<string, string>)[id] ?? "https://en.wikipedia.org/wiki/" + encodeURIComponent(rows[index][3].replaceAll(" ", "_")) : undefined,
     operator: ({
       "galeri-nasional": "Galeri Nasional Indonesia · Kementerian Kebudayaan",
@@ -68,26 +74,26 @@ export const nearbyTopics: TopicDef[] = rows.map(([id, name, english, , address,
       lead: local ? visitId : visitEn,
       updated: "",
       sections: local ? [
-        { heading: "Rute kunjungan", body: [routeStartsAtBundaran
-          ? `Mulai dari kawasan Bundaran HI dan gunakan jalur pedestrian menuju ${address}. Pilih pintu masuk sesuai pin tujuan.`
-          : `Jadikan ${transit} sebagai titik acuan perjalanan. Lanjutkan menuju ${address} dengan mengikuti rute pejalan kaki atau sambungan angkutan dari peta.`] },
-        { heading: "Jam kunjungan dan akses", body: [access] },
-        { heading: "Mengatur kunjungan", body: [`Untuk pemberhentian berikutnya, pertimbangkan ${related[0][1]} dalam perjalanan yang sama. Cek jam kunjungan dan ketentuan tiket pada tautan lokasi sebelum berangkat.`] },
+        { heading: "Rute jalan kaki dan transportasi", body: [guide.walk[0], `Patokan angkutan umum: ${transit}. Gunakan tautan arah perjalanan untuk menyesuaikan rute dari titik berangkat Anda.`] },
+        { heading: "Saran berkunjung", body: [access, `Jika masih ada waktu, lanjutkan ke ${related[0][1]}.`] },
+        { heading: "Sudut foto", body: [guide.photo[0]] },
       ] : [
-        { heading: "Visit route", body: [routeStartsAtBundaran
-          ? `Start around Bundaran HI and follow pedestrian routes towards ${address}. Use the destination pin to choose the entrance.`
-          : `Use ${transit} as a journey reference. Continue to ${address} using the walking route or onward transit shown on the map.`] },
-        { heading: "Visitor hours and access", body: [access] },
-        { heading: "Planning the visit", body: [`For your next stop, consider pairing ${english} with ${related[0][2]} on the same trip. Use the location link to check visitor hours and ticket requirements before leaving.`] },
+        { heading: "Walking route and transport", body: [guide.walk[1], `Public transport reference: ${transit}. Use the directions link to plan from your own starting point.`] },
+        { heading: "Visit tips", body: [access, `If you have time, continue to ${related[0][2]}.`] },
+        { heading: "Photo spot", body: [guide.photo[1]] },
       ],
       faqs: local ? [
-        { q: `Di mana ${name}?`, a: `Cari ${name} di sekitar ${address}, Jakarta. Buka tautan peta untuk melihat pin tujuan.` },
+        { q: `Di mana ${name}?`, a: `Tuju ${address}, Jakarta. Tautan Google Maps membuka pencarian untuk lokasi ini.` },
         { q: "Apa yang bisa dilihat saat berkunjung?", a: visitId },
-        { q: "Apa patokan angkutan umum terdekat untuk merencanakan perjalanan?", a: `Gunakan ${transit} sebagai acuan dan periksa rute lanjutan pada peta.` },
+        { q: "Bagaimana rute jalan kaki menuju lokasi?", a: guide.walk[0] },
+        { q: "Di mana sudut yang baik untuk mengambil foto?", a: guide.photo[0] },
+        { q: "Ke mana setelah kunjungan?", a: `Pertimbangkan ${related[0][1]}. Buka panduan terkait untuk melihat akses dan rutenya.` },
       ] : [
-        { q: `Where is ${english}?`, a: `Find it around ${address}, Jakarta. Open the map link for the destination pin.` },
+        { q: `Where is ${english}?`, a: `Head to ${address}, Jakarta. The Google Maps link opens a search for this location.` },
         { q: "What can I see on a visit?", a: visitEn },
-        { q: "What public transport stop can I use to plan the journey?", a: `Use ${transit} as a reference and check onward directions on the map.` },
+        { q: "How do I approach the site on foot?", a: guide.walk[1] },
+        { q: "Where is a good place to take a photo?", a: guide.photo[1] },
+        { q: "Where can I go after this visit?", a: `Consider ${related[0][2]}. Open the related guide for access and directions.` },
       ],
       related: [...related.map(other => other[0]), "panduan"],
     };

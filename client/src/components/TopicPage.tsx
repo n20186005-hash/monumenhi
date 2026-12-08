@@ -1,3 +1,4 @@
+import { nearbyManagement } from "@/lib/nearby-management";
 import { nearbyReviewSnapshots, nearbyVisits } from "@/lib/nearby-visits";
 /**
  * TopicPage: data-driven long-tail page for Monumen Selamat Datang / Bundaran HI.
@@ -5,7 +6,7 @@ import { nearbyReviewSnapshots, nearbyVisits } from "@/lib/nearby-visits";
  */
 import SiteShell, { useLanguage } from "@/components/SiteShell";
 import { getTopic, topicSlug, type TopicContent } from "@/lib/topics";
-import { nearbyTopics, placeDetails } from "@/lib/nearby";
+import { nearbyEditorial, nearbyTopics, placeDetails } from "@/lib/nearby";
 import { languagePath } from "@/const";
 
 export default function TopicPage({ topicId, group }: { topicId: string; group?: string }) {
@@ -15,6 +16,10 @@ export default function TopicPage({ topicId, group }: { topicId: string; group?:
   const place = placeDetails(topicId);
   const local = lang === "id";
   const visit = nearbyVisits[topicId];
+  const guide = nearbyEditorial[topicId];
+  const management = nearbyManagement[topicId];
+  const operator = management?.operator ?? visit?.operator ?? place?.operator;
+  const managementSource = management?.source ?? visit?.source ?? place?.source;
   const review = nearbyReviewSnapshots[topicId];
   const locale = local ? "id-ID" : "en-US";
   const fields = [
@@ -43,8 +48,18 @@ export default function TopicPage({ topicId, group }: { topicId: string; group?:
             <h1>{topic.title}</h1>
             <p className="topic-lead">{topic.lead}</p>
             {topic.updated && <p className="topic-updated">{topic.updated}</p>}
-            {place && <a href={place.map}>{local ? "Buka lokasi di Google Maps" : "Open location in Google Maps"}</a>}
+            {place && <a href={place.map}>{local ? "Lihat " : "Find "}{topic.title}{local ? " di Google Maps" : " on Google Maps"}</a>}
+            {place?.directions && <p><a href={place.directions}>{local ? "Petunjuk arah ke " : "Directions to "}{topic.title}</a></p>}
           </header>
+
+          {guide && (
+            <section className="topic-faq" aria-labelledby="about-place">
+              <h2 id="about-place" className="side-title">{local ? "Tentang " : "About "}{topic.title}</h2>
+              {operator && <p>{local ? `Pengelola ${topic.title} adalah ${operator}.` : `${operator} manages ${topic.title}.`}</p>}
+              <p>{guide.history[local ? 0 : 1]}</p>
+              {operator && managementSource && <a href={managementSource}>{local ? "Rujukan pengelola" : "Management source"}</a>}
+            </section>
+          )}
 
           {place && (
             <section className="topic-faq">
@@ -52,7 +67,7 @@ export default function TopicPage({ topicId, group }: { topicId: string; group?:
               <dl>
                 <dt>{local ? "Lokasi" : "Location"}</dt>
                 <dd>{place.address}</dd>
-                {(visit?.operator || place.operator) && <><dt>{local ? "Pengelola" : "Operator"}</dt><dd>{visit?.operator ?? place.operator}</dd></>}
+                {!guide && operator && <><dt>{local ? "Pengelola" : "Operator"}</dt><dd>{operator}</dd></>}
                 {fields.map(([label, values]) => values && <div key={label}><dt>{label}</dt><dd>{values[local ? 0 : 1]}</dd></div>)}
                 <dt>{local ? "Akses angkutan umum" : "Public transport"}</dt>
                 <dd>{place.transit}</dd>
