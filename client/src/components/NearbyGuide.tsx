@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { PlaceDetails } from "@/lib/nearby";
+import { transitLabel, type PlaceDetails } from "@/lib/nearby";
 import type { ReviewSnapshot, Visit } from "@/lib/nearby-visits";
 import type { TopicContent } from "@/lib/topics";
 import { nearbyPlanning } from "@/lib/nearby-planning";
@@ -27,6 +27,7 @@ function GuideSection({ title, children, id }: { title: string; children: ReactN
 export default function NearbyGuide({ lang, topicId, index, topic, place, guide, visit, operator, managementSource, review }: Props) {
   const local = lang === "id";
   const l = local ? 0 : 1;
+  const transit = transitLabel(place.transit, lang);
   const plan = nearbyPlanning(topicId, index, lang);
   const facts = [
     [local ? "Nama" : "Name", topic.title],
@@ -34,7 +35,7 @@ export default function NearbyGuide({ lang, topicId, index, topic, place, guide,
     [local ? "Kawasan untuk merencanakan perjalanan" : "Area for trip planning", plan.area],
     [local ? "Alamat atau lokasi" : "Address or location", place.address],
     [local ? "Pintu masuk" : "Entrance", visit?.entrance?.[l]],
-    [local ? "Angkutan umum" : "Public transport", place.transit],
+    [local ? "Angkutan umum" : "Public transport", transit],
     [local ? "Pengelola" : "Operator", operator],
   ];
   const venueSource = visit?.source ?? place.source ?? place.map;
@@ -85,7 +86,7 @@ export default function NearbyGuide({ lang, topicId, index, topic, place, guide,
     </GuideSection>
     <GuideSection title={local ? "Rute kunjungan" : "Suggested visit route"}>
       <ol className="topic-bullets guide-steps">
-        <li>{local ? `Mulai dari ${place.transit}.` : `Start from ${place.transit}.`}</li>
+        <li>{local ? `Mulai dari ${transit}.` : `Start from ${transit}.`}</li>
         {routeSteps.map(step => <li key={step}>{step}</li>)}
       </ol>
     </GuideSection>

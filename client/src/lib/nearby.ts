@@ -26,6 +26,14 @@ function mapSearch(name: string, address: string) {
   return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(name + ", " + address + ", Jakarta");
 }
 
+export function transitLabel(transit: string, lang: Lang) {
+  if (lang === "id") return transit;
+  return transit
+    .replace(/^Stasiun (.+)$/, "$1 Station")
+    .replace(/^MRT (.+)$/, "$1 MRT Station")
+    .replace(/^Transjakarta (.+)$/, "$1 TransJakarta stop");
+}
+
 const details = new Map<string, PlaceDetails>();
 const malls = [
   ["grand-indonesia", "Grand Indonesia", "Jalan M.H. Thamrin No. 1", "PT Grand Indonesia", "https://www.grand-indonesia.com/"],
@@ -90,7 +98,7 @@ export const nearbyTopics: TopicDef[] = rows.map(([id, name, english, , address,
         { heading: "Saran berkunjung", body: [access, `Jika masih ada waktu, lanjutkan ke ${related[0][1]}.`] },
         { heading: "Sudut foto", body: [guide.photo[0]] },
       ] : [
-        { heading: "Walking route and transport", body: [guide.walk[1], `Public transport reference: ${transit}. Use the directions link to plan from your own starting point.`] },
+        { heading: "Walking route and transport", body: [guide.walk[1], `Public transport reference: ${transitLabel(transit, lang)}. Use the directions link to plan from your own starting point.`] },
         { heading: "Visit tips", body: [access, `If you have time, continue to ${related[0][2]}.`] },
         { heading: "Photo spot", body: [guide.photo[1]] },
       ],
