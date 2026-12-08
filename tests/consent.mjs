@@ -114,6 +114,7 @@ function component(file,p,language='en') {
   if(name==='react')return react;if(name==='react/jsx-runtime')return{jsx,jsxs:jsx};
   if(name==='@/lib/analytics')return analytics;if(name==='@/components/SiteShell')return shell;
   if(name==='lucide-react')return{ArrowLeft:()=>null,Check:()=>null};if(name==='@/const')return{languagePath:()=>'/'};
+  if(name==='@/lib/topics')return{targetSlug:(_current,page)=>page};
   if(name==='@/lib/site-content')return{copy:{en:{nav:{},footerLinks:{}},id:{nav:{},footerLinks:{}}}};throw Error(name);
  }});context.exports=context.module.exports;
  vm.runInContext(transformSync(fs.readFileSync(new URL(file,import.meta.url),'utf8'),{loader:'tsx',format:'cjs',jsx:'automatic'}).code,context);

@@ -4,12 +4,16 @@
  */
 import SiteShell, { useLanguage } from "@/components/SiteShell";
 import { getTopic, topicSlug, type TopicContent } from "@/lib/topics";
+import { nearbyTopics, placeDetails } from "@/lib/nearby";
 import { languagePath } from "@/const";
 
 export default function TopicPage({ topicId, group }: { topicId: string; group?: string }) {
   const { lang, t } = useLanguage();
   const topic = getTopic(lang, topicId);
   if (!topic) return null;
+  const place = placeDetails(topicId);
+  const local = lang === "id";
+  const isNearby = nearbyTopics.some(({ id }) => id === topicId);
   const home = languagePath(lang);
   const relatedLinks = topic.related
     .map((id) => ({ id, slug: topicSlug(lang, id), title: getTopic(lang, id)?.title }))
@@ -29,9 +33,32 @@ export default function TopicPage({ topicId, group }: { topicId: string; group?:
             <p className="section-number">{topic.eyebrow}</p>
             <h1>{topic.title}</h1>
             <p className="topic-lead">{topic.lead}</p>
-            <p className="topic-updated">{topic.updated}</p>
+            {topic.updated && <p className="topic-updated">{topic.updated}</p>}
+            {place && <a href={place.map}>{local ? "Buka lokasi di Google Maps" : "Open location in Google Maps"}</a>}
           </header>
 
+          {place && (
+            <section className="topic-faq">
+              <h2 className="side-title">{local ? "Informasi kunjungan" : "Visitor information"}</h2>
+              <dl>
+                <dt>{local ? "Lokasi" : "Location"}</dt>
+                <dd>{place.address}</dd>
+                {place.operator && <><dt>{local ? "Pengelola" : "Operator"}</dt><dd>{place.operator}</dd></>}
+                <dt>{local ? "Akses angkutan umum" : "Public transport"}</dt>
+                <dd>{place.transit}</dd>
+                <dt>{local ? "Penilaian pengunjung" : "Visitor reviews"}</dt>
+                <dd><a href={place.map}>{place.rating
+                  ? local ? "Google Maps · 4,7/5 dari 8.655 ulasan (19 Oktober 2026)" : "Google Maps · 4.7/5 from 8,655 reviews (19 October 2026)"
+                  : local ? "Lihat penilaian dan ulasan di Google Maps" : "View ratings and reviews on Google Maps"}</a></dd>
+              </dl>
+            </section>
+          )}
+          {place?.photo && (
+            <figure className="topic-faq">
+              <img src={place.photo} alt={topic.title} loading="lazy" decoding="async" />
+              <figcaption><a href={place.photoSource}>{local ? "Sumber foto" : "Photo source"}</a></figcaption>
+            </figure>
+          )}
           <div className="topic-body">
             {topic.sections.map((section, i) => (
               <section className="topic-section" key={i}>
@@ -76,7 +103,25 @@ export default function TopicPage({ topicId, group }: { topicId: string; group?:
             </section>
           )}
 
-          <section className="topic-sources">
+          {!isNearby && (
+            <section className="topic-related">
+              <h2 className="side-title">{local ? "Wisata sekitar" : "Nearby attractions"}</h2>
+              <div className="related-grid">
+                {nearbyTopics.filter(({ id }) => ["taman-menteng", "monas", "perumusan-proklamasi"].includes(id)).map(destination => (
+                  <a className="related-card" key={destination.id} href={languagePath(lang, destination.slug[lang])}>{destination.content[lang].title}</a>
+                ))}
+              </div>
+            </section>
+          )}
+          {isNearby ? (
+            <section className="topic-sources">
+              <h2 className="section-number">{t.sourcesLabel}</h2>
+              <ul className="source-links">
+                {place?.source && <li><a href={place.source}>{topic.title}</a></li>}
+                <li><a href="https://enjoy.jakarta.go.id/">{local ? "Pariwisata Jakarta" : "Jakarta Tourism"}</a></li>
+              </ul>
+            </section>
+          ) : <section className="topic-sources">
             <h2 className="section-number">{t.sourcesLabel}</h2>
             <p className="topic-sources-copy">{lang === "id"
               ? "Halaman ini adalah panduan informasi independen, bukan situs resmi. Riwayat merujuk Galeri Nasional Indonesia; lokasi merujuk Pemerintah DKI Jakarta; informasi operator dan peta diverifikasi 19 Oktober 2026. Akses, jam, dan layanan harus dikonfirmasi kembali."
@@ -86,7 +131,7 @@ export default function TopicPage({ topicId, group }: { topicId: string; group?:
                 <li key={href}><a href={href} target="_blank" rel="noreferrer">{label}</a></li>
               ))}
             </ul>
-          </section>
+          </section>}
         </div>
       </main>
     </SiteShell>
@@ -94,6 +139,8 @@ export default function TopicPage({ topicId, group }: { topicId: string; group?:
 }
 
 function topicSchema(lang: "id" | "en", topicId: string, topic: TopicContent, home: string) {
+  const place = placeDetails(topicId);
+  const isNearby = nearbyTopics.some(({ id }) => id === topicId);
   const url = "https://monumenhi.com" + languagePath(lang, topicSlug(lang, topicId) || "");
   return {
     "@context": "https://schema.org",
@@ -105,15 +152,24 @@ function topicSchema(lang: "id" | "en", topicId: string, topic: TopicContent, ho
         name: topic.title,
         description: topic.lead,
         inLanguage: lang === "id" ? "id-ID" : "en-US",
+        about: isNearby ? { "@id": url + "#attraction" } : undefined,
         isPartOf: { "@id": "https://monumenhi.com#website" },
       },
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: lang === "id" ? "Beranda" : "Home", item: home },
+          { "@type": "ListItem", position: 1, name: lang === "id" ? "Beranda" : "Home", item: "https://monumenhi.com" + home },
           { "@type": "ListItem", position: 2, name: topic.title, item: url },
         ],
       },
+      isNearby && place ? {
+        "@type": "TouristAttraction",
+        "@id": url + "#attraction",
+        name: topic.title,
+        address: place.address + ", Jakarta",
+        hasMap: place.map,
+        image: place.photo ? "https://monumenhi.com" + place.photo : undefined,
+      } : undefined,
       topic.faqs.length
         ? {
             "@type": "FAQPage",

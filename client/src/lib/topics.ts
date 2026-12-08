@@ -1,3 +1,4 @@
+import { nearbyTopics } from "./nearby";
 import type { Lang } from "./site-content";
 
 export interface TopicSection {
@@ -31,6 +32,7 @@ export interface TopicDef {
 export const TOPIC_GROUPS: Record<string, { id: string; en: string }> = {
   monument: { id: "Monumen & Bundaran HI", en: "Monument & Bundaran HI" },
   plan: { id: "Rencanakan Kunjungan", en: "Plan a Visit" },
+  nearby: { id: "Wisata Sekitar", en: "Nearby Attractions" },
   around: { id: "Sekitar & Rute", en: "Nearby & Routes" },
 };
 
@@ -1405,6 +1407,7 @@ export const TOPICS: TopicDef[] = [
       },
     },
   },
+  ...nearbyTopics,
 ];
 
 export function topicIdFromSlug(lang: Lang, slug: string): string | null {
@@ -1431,7 +1434,7 @@ export function topicSlug(lang: Lang, id: string): string | null {
 }
 
 export function topicsByGroup(lang: Lang): { group: string; label: string; topics: TopicDef[] }[] {
-  const order = ["monument", "plan", "around"];
+  const order = ["monument", "plan", "around", "nearby"];
   return order
     .map((g) => ({
       group: g,
